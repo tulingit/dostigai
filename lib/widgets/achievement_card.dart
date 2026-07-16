@@ -65,7 +65,7 @@ class AchievementCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.4),
+                          color: Colors.black.withValues(alpha: 0.4),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -93,7 +93,7 @@ class AchievementCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     _formatDate(achievement.date),
-                    style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 12),
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                   ),
                   const Spacer(),
                   // Строка взаимодействия
@@ -102,7 +102,7 @@ class AchievementCard extends StatelessWidget {
                       IconButton(
                         icon: Icon(
                           Icons.favorite,
-                          color: achievement.likes > 0 ? Colors.red : Colors.white.withOpacity(0.6),
+                          color: achievement.likes > 0 ? Colors.red : Colors.white.withValues(alpha: 0.6),
                           size: 24,
                         ),
                         onPressed: () => onLike(),
@@ -110,7 +110,7 @@ class AchievementCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         '${achievement.likes}',
-                        style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 14),
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 14),
                       ),
                       const Spacer(),
                       IconButton(
