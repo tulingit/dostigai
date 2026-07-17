@@ -4,12 +4,16 @@ import '../core/theme_provider.dart';
 
 class SettingsScreen extends StatefulWidget {
   final ThemeModeSetting currentTheme;
+  final AccentColors? currentAccentColors;
   final ValueChanged<ThemeModeSetting>? onThemeChanged;
+  final ValueChanged<AccentColors>? onAccentColorsChanged;
 
   const SettingsScreen({
     super.key,
     this.currentTheme = ThemeModeSetting.dark,
+    this.currentAccentColors,
     this.onThemeChanged,
+    this.onAccentColorsChanged,
   });
 
   @override
@@ -17,8 +21,8 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  late ThemeModeSetting _selectedTheme;
-  late AccentColors _selectedAccent;
+  ThemeModeSetting _selectedTheme = ThemeModeSetting.dark;
+  AccentColors _selectedAccent = AccentColors.orange;
 
   // Для RGB слайдера
   double _r = 255;
@@ -29,9 +33,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    // Безопасно инициализируем значениями по умолчанию
     _selectedTheme = widget.currentTheme;
-    final provider = ThemeProvider.of(context);
-    _selectedAccent = provider?.accentColors ?? AccentColors.orange;
+    _selectedAccent = widget.currentAccentColors ?? AccentColors.orange;
     _r = _selectedAccent.primary.r.toInt().toDouble();
     _g = _selectedAccent.primary.g.toInt().toDouble();
     _b = _selectedAccent.primary.b.toInt().toDouble();
@@ -39,7 +43,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _applyTheme(ThemeModeSetting mode) {
     setState(() => _selectedTheme = mode);
+    // Вызываем callback если передан, иначе обращаемся к ThemeProvider напрямую
     widget.onThemeChanged?.call(mode);
+    final provider = ThemeProvider.of(context);
+    provider?.onThemeChanged(mode);
   }
 
   void _applyAccent(AccentColors colors) {

@@ -1,5 +1,7 @@
 import 'package:dostigai_flutter/models/achievement.dart';
 import 'package:flutter/material.dart';
+import '../core/theme.dart';
+import '../core/theme_provider.dart';
 import '../data/achievements_data.dart';
 import '../widgets/post_card.dart';
 
@@ -91,8 +93,8 @@ class _HomeScreenState extends State<HomeScreen> {
       future: _achievementsFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(color: Color(0xFFFF5E00)),
+          return Center(
+            child: CircularProgressIndicator(color: ThemeProvider.accent(context)),
           );
         }
 
@@ -118,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ElevatedButton(
                     onPressed: _refreshData,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFF5E00),
+                      backgroundColor: ThemeProvider.accent(context),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -196,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   updatedList.firstWhere((a) => a.id == item.id);
               target.likes++;
               await _repo.saveAchievements(updatedList);
-              _refreshData();
+              // Не обновляем весь список, чтобы не скроллить вверх
             },
             onRefresh: _refreshData,
           );
@@ -206,12 +208,19 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildHeader(Map<String, dynamic> stats) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? AppTheme.textMain : AppTheme.textMainLight;
+    final secondaryColor = isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight;
+    
     return Container(
       margin: const EdgeInsets.only(top: 16, left: 16, right: 16, bottom: 8),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1E1E1E), Color(0xFF2A2A2A)],
+        gradient: LinearGradient(
+          colors: [
+            AppTheme.cardSurface(context),
+            AppTheme.cardBorder(context),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -233,8 +242,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFF5E00), Color(0xFFFFAB00)],
+                  gradient: LinearGradient(
+                    colors: [ThemeProvider.accent(context), ThemeProvider.accentSecondary(context)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -245,22 +254,22 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(width: 14),
-              const Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Привет, Исследователь!',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: textColor,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     'Продолжай достигать новых высот',
                     style: TextStyle(
-                      color: Color(0xFFB3B3B3),
+                      color: secondaryColor,
                       fontSize: 13,
                     ),
                   ),
@@ -275,18 +284,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.emoji_events,
                 value: '${stats['total']}',
                 label: 'Достижений',
+                textColor: textColor,
               ),
               const SizedBox(width: 24),
               _buildStatItem(
                 icon: Icons.favorite,
                 value: '${stats['totalLikes']}',
                 label: 'Лайков',
+                textColor: textColor,
               ),
               const SizedBox(width: 24),
               _buildStatItem(
                 icon: Icons.category,
                 value: '${stats['categories']}',
                 label: 'Категорий',
+                textColor: textColor,
               ),
             ],
           ),
@@ -299,18 +311,23 @@ class _HomeScreenState extends State<HomeScreen> {
     required IconData icon,
     required String value,
     required String label,
+    required Color textColor,
   }) {
+    final secondaryColor = Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFFB3B3B3)
+        : const Color(0xFF666666);
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(icon, color: const Color(0xFFFF5E00), size: 16),
+            Icon(icon, color: ThemeProvider.accent(context), size: 16),
             const SizedBox(width: 4),
             Text(
               value,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: textColor,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
@@ -320,8 +337,8 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFFB3B3B3),
+          style: TextStyle(
+            color: secondaryColor,
             fontSize: 11,
           ),
         ),
@@ -330,21 +347,23 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildSearchBar() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : AppTheme.textMainLight;
+    final hintColor = isDark ? const Color(0xFF666666) : const Color(0xFF999999);
+    
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: TextField(
         controller: _searchController,
         onChanged: (value) => setState(() => _searchQuery = value),
-        style: const TextStyle(color: Colors.white),
+        style: TextStyle(color: textColor),
         decoration: InputDecoration(
           hintText: 'Поиск достижений...',
-          hintStyle: const TextStyle(color: Color(0xFF666666)),
-          prefixIcon:
-              const Icon(Icons.search, color: Color(0xFF666666), size: 22),
+          hintStyle: TextStyle(color: hintColor),
+          prefixIcon: Icon(Icons.search, color: hintColor, size: 22),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
-                  icon:
-                      const Icon(Icons.clear, color: Color(0xFF666666), size: 20),
+                  icon: Icon(Icons.clear, color: hintColor, size: 20),
                   onPressed: () {
                     _searchController.clear();
                     setState(() => _searchQuery = '');
@@ -352,7 +371,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 )
               : null,
           filled: true,
-          fillColor: const Color(0xFF1E1E1E),
+          fillColor: AppTheme.inputFill(context),
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
@@ -360,7 +379,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: Color(0xFFFF5E00), width: 1),
+            borderSide: BorderSide(color: ThemeProvider.accent(context), width: 1),
           ),
         ),
       ),
@@ -368,6 +387,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildFilterRow() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final unselectedColor = isDark ? const Color(0xFF2A2A2A) : AppTheme.chipBackground(context);
+    final unselectedBorder = isDark ? const Color(0xFF3A3A3A) : AppTheme.cardBorder(context);
+    final unselectedText = isDark ? const Color(0xFFB3B3B3) : AppTheme.textSecondaryLight;
+    final menuColor = isDark ? const Color(0xFF2A2A2A) : Colors.white;
+    
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Row(
@@ -389,13 +414,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color(0xFFFF5E00)
-                              : const Color(0xFF2A2A2A),
+                              ? ThemeProvider.accent(context)
+                              : unselectedColor,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: isSelected
-                                ? const Color(0xFFFF5E00)
-                                : const Color(0xFF3A3A3A),
+                                ? ThemeProvider.accent(context)
+                                : unselectedBorder,
                           ),
                         ),
                         child: Text(
@@ -403,7 +428,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: TextStyle(
                             color: isSelected
                                 ? Colors.white
-                                : const Color(0xFFB3B3B3),
+                                : unselectedText,
                             fontSize: 13,
                             fontWeight: isSelected
                                 ? FontWeight.bold
@@ -420,8 +445,8 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 8),
           PopupMenuButton<String>(
             onSelected: (value) => setState(() => _sortBy = value),
-            color: const Color(0xFF2A2A2A),
-            icon: const Icon(Icons.sort, color: Color(0xFFB3B3B3), size: 22),
+            color: menuColor,
+            icon: Icon(Icons.sort, color: unselectedText, size: 22),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
@@ -447,7 +472,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon,
             size: 20,
             color: isSelected
-                ? const Color(0xFFFF5E00)
+                ? ThemeProvider.accent(context)
                 : const Color(0xFFB3B3B3),
           ),
           const SizedBox(width: 10),
@@ -460,7 +485,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           if (isSelected) ...[
             const Spacer(),
-            const Icon(Icons.check, color: Color(0xFFFF5E00), size: 18),
+            Icon(Icons.check, color: ThemeProvider.accent(context), size: 18),
           ],
         ],
       ),

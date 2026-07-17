@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
+import '../core/theme_provider.dart';
 import '../models/achievement.dart';
 
 class ChallengeScreen extends StatefulWidget {
@@ -64,9 +65,9 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
               Navigator.of(ctx).pop();
               Navigator.of(context).pop();
             },
-            child: const Text(
+            child: Text(
               'Отлично!',
-              style: TextStyle(color: Color(0xFFFF5E00)),
+              style: TextStyle(color: ThemeProvider.accent(context)),
             ),
           ),
         ],
@@ -211,8 +212,8 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.info_outline,
-                    color: Color(0xFFFF5E00), size: 20),
+                Icon(Icons.info_outline,
+                    color: ThemeProvider.accent(context), size: 20),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -254,7 +255,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
               onPressed:
                   _isSending ? null : _sendChallenge,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFFF5E00),
+                backgroundColor: ThemeProvider.accent(context),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),

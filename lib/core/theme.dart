@@ -13,6 +13,27 @@ class AppTheme {
   static const Color textMainLight = Color(0xFF121212);
   static const Color textSecondaryLight = Color(0xFF666666);
 
+  // Универсальные цвета плашек/карточек, зависящие от темы
+  static Color cardSurface(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return isDark ? const Color(0xFF1E1E1E) : const Color(0xFFFFFFFF);
+  }
+
+  static Color cardBorder(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return isDark ? const Color(0xFF2A2A2A) : const Color(0xFFE8E8E8);
+  }
+
+  static Color inputFill(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF5F5F5);
+  }
+
+  static Color chipBackground(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
+  }
+
   // Акцентный цвет (оранжевый)
   static const Color accent = Color(0xFFFF5E00);
   static const Color accentSecondary = Color(0xFFFFAB00);

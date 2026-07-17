@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dostigai_flutter/core/theme.dart';
 import 'package:dostigai_flutter/core/theme_provider.dart';
 import 'package:dostigai_flutter/screens/home_screen.dart';
 import 'package:dostigai_flutter/screens/profile_screen.dart';
@@ -50,9 +51,16 @@ class _DostigaiAppState extends State<DostigaiApp> {
         debugShowCheckedModeBanner: false,
         title: 'Достигай',
         theme: applyAccentToTheme(
-          getThemeDataFromMode(_themeMode),
+          AppTheme.lightTheme,
           _accentColors,
         ),
+        darkTheme: applyAccentToTheme(
+          AppTheme.darkTheme,
+          _accentColors,
+        ),
+        themeMode: _themeMode == ThemeModeSetting.system
+            ? ThemeMode.system
+            : (_themeMode == ThemeModeSetting.dark ? ThemeMode.dark : ThemeMode.light),
         home: const BottomNav(),
       ),
     );

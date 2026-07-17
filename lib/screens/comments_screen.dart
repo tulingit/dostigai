@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
+import '../core/theme_provider.dart';
 import '../models/achievement.dart';
 import '../data/achievements_data.dart';
+import '../screens/user_profile_screen.dart';
 
 class CommentsScreen extends StatefulWidget {
   final Achievement achievement;
@@ -62,7 +64,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? AppTheme.primaryDark : AppTheme.primaryLight;
-    final surfaceColor = isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight;
+    final surfaceColor = AppTheme.cardSurface(context);
     final textColor = isDark ? AppTheme.textMain : AppTheme.textMainLight;
     final secondaryColor =
         isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight;
@@ -89,7 +91,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.chat_bubble_outline,
-                            size: 64, color: const Color(0xFF3A3A3A)),
+                            size: 64, color: AppTheme.cardBorder(context)),
                         const SizedBox(height: 16),
                         Text(
                           'Нет комментариев',
@@ -120,9 +122,9 @@ class _CommentsScreenState extends State<CommentsScreen> {
                             Container(
                               width: 36,
                               height: 36,
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Color(0xFF3A3A3A),
+                                color: AppTheme.chipBackground(context),
                               ),
                               child: Center(
                                 child: Text(
@@ -144,12 +146,21 @@ class _CommentsScreenState extends State<CommentsScreen> {
                                 children: [
                                   Row(
                                     children: [
-                                      Text(
-                                        c.userName,
-                                        style: TextStyle(
-                                          color: textColor,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600,
+                                      GestureDetector(
+                                        onTap: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (_) => UserProfileScreen(userName: c.userName),
+                                            ),
+                                          );
+                                        },
+                                        child: Text(
+                                          c.userName,
+                                          style: TextStyle(
+                                            color: textColor,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                         ),
                                       ),
                                       const SizedBox(width: 8),
@@ -188,7 +199,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
               color: surfaceColor,
               border: Border(
                 top: BorderSide(
-                  color: const Color(0xFF2A2A2A).withValues(alpha: 0.5),
+                  color: AppTheme.cardBorder(context).withValues(alpha: 0.5),
                 ),
               ),
             ),
@@ -200,10 +211,9 @@ class _CommentsScreenState extends State<CommentsScreen> {
                     style: TextStyle(color: textColor, fontSize: 14),
                     decoration: InputDecoration(
                       hintText: 'Написать комментарий...',
-                      hintStyle:
-                          const TextStyle(color: Color(0xFF666666), fontSize: 14),
+                      hintStyle: TextStyle(color: secondaryColor, fontSize: 14),
                       filled: true,
-                      fillColor: const Color(0xFF1E1E1E),
+                      fillColor: AppTheme.inputFill(context),
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 10),
                       border: OutlineInputBorder(
@@ -212,8 +222,8 @@ class _CommentsScreenState extends State<CommentsScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(20),
-                        borderSide: const BorderSide(
-                            color: Color(0xFFFF5E00), width: 1),
+                        borderSide: BorderSide(
+                            color: ThemeProvider.accent(context), width: 1),
                       ),
                     ),
                     textInputAction: TextInputAction.send,
@@ -226,9 +236,9 @@ class _CommentsScreenState extends State<CommentsScreen> {
                   child: Container(
                     width: 40,
                     height: 40,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Color(0xFFFF5E00),
+                      color: ThemeProvider.accent(context),
                     ),
                     child: const Icon(
                       Icons.send,

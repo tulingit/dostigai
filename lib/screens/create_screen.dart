@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:io';
 import '../core/theme.dart';
+import '../core/theme_provider.dart';
 import 'package:image_picker/image_picker.dart';
 
 class CreateScreen extends StatefulWidget {
@@ -72,23 +73,24 @@ class _CreateScreenState extends State<CreateScreen> {
       firstDate: DateTime(2000),
       lastDate: now,
       builder: (context, child) {
+        final accent = ThemeProvider.accent(context);
         return Theme(
           data: Theme.of(context).copyWith(
             datePickerTheme: DatePickerThemeData(
               backgroundColor: const Color(0xFF1E1E1E),
               headerForegroundColor: Colors.white,
-              headerBackgroundColor: const Color(0xFFFF5E00),
+              headerBackgroundColor: accent,
               dayForegroundColor: WidgetStateProperty.resolveWith((states) {
                 if (states.contains(WidgetState.selected)) return Colors.white;
                 return Colors.white;
               }),
               dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
                 if (states.contains(WidgetState.selected)) {
-                  return const Color(0xFFFF5E00);
+                  return accent;
                 }
                 return null;
               }),
-              todayForegroundColor: WidgetStateProperty.all(const Color(0xFFFF5E00)),
+              todayForegroundColor: WidgetStateProperty.all(accent),
               surfaceTintColor: Colors.transparent,
             ),
           ),
@@ -137,7 +139,7 @@ class _CreateScreenState extends State<CreateScreen> {
         backgroundColor: const Color(0xFF1E1E1E),
         title: Row(
           children: [
-            const Icon(Icons.check_circle, color: Color(0xFFFF5E00), size: 28),
+            Icon(Icons.check_circle, color: ThemeProvider.accent(context), size: 28),
             const SizedBox(width: 10),
             const Text(
               'Заявка отправлена!',
@@ -164,9 +166,9 @@ class _CreateScreenState extends State<CreateScreen> {
               Navigator.of(ctx).pop();
               _clearForm();
             },
-            child: const Text(
+            child: Text(
               'Понятно',
-              style: TextStyle(color: Color(0xFFFF5E00), fontSize: 16),
+              style: TextStyle(color: ThemeProvider.accent(context), fontSize: 16),
             ),
           ),
         ],
@@ -217,8 +219,8 @@ class _CreateScreenState extends State<CreateScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFF5E00), Color(0xFFFFAB00)],
+                  gradient: LinearGradient(
+                    colors: [ThemeProvider.accent(context), ThemeProvider.accentSecondary(context)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -283,6 +285,7 @@ class _CreateScreenState extends State<CreateScreen> {
                 label: 'ФИО',
                 hint: 'Иванов Иван Иванович',
                 icon: Icons.person,
+                textColor: textColor,
                 validator: (v) =>
                     v?.isEmpty ?? true ? 'Введите ФИО' : null,
               ),
@@ -293,6 +296,7 @@ class _CreateScreenState extends State<CreateScreen> {
                 label: 'Регистрационный номер',
                 hint: 'Например: A-12345-24',
                 icon: Icons.tag,
+                textColor: textColor,
                 validator: (v) =>
                     v?.isEmpty ?? true ? 'Введите номер' : null,
               ),
@@ -311,6 +315,7 @@ class _CreateScreenState extends State<CreateScreen> {
                 label: 'Название организации',
                 hint: 'Спортивный клуб "Вымпел"',
                 icon: Icons.business,
+                textColor: textColor,
                 validator: (v) =>
                     v?.isEmpty ?? true ? 'Укажите организацию' : null,
               ),
@@ -325,6 +330,7 @@ class _CreateScreenState extends State<CreateScreen> {
                       hint: '+7 (999) 123-45-67',
                       icon: Icons.phone,
                       keyboardType: TextInputType.phone,
+                      textColor: textColor,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -335,6 +341,7 @@ class _CreateScreenState extends State<CreateScreen> {
                       hint: 'club@example.com',
                       icon: Icons.email,
                       keyboardType: TextInputType.emailAddress,
+                      textColor: textColor,
                     ),
                   ),
                 ],
@@ -355,6 +362,7 @@ class _CreateScreenState extends State<CreateScreen> {
                 hint: 'Кратко опишите, что было сделано...',
                 icon: Icons.description,
                 maxLines: 3,
+                textColor: textColor,
               ),
 
               const SizedBox(height: 20),
@@ -371,7 +379,7 @@ class _CreateScreenState extends State<CreateScreen> {
               Row(
                 children: [
                   Icon(Icons.info_outline,
-                      size: 16, color: const Color(0xFFFF5E00)),
+                      size: 16, color: ThemeProvider.accent(context)),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -391,7 +399,7 @@ class _CreateScreenState extends State<CreateScreen> {
                 child: ElevatedButton(
                   onPressed: _isSubmitting ? null : _submit,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF5E00),
+                    backgroundColor: ThemeProvider.accent(context),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -464,13 +472,20 @@ class _CreateScreenState extends State<CreateScreen> {
     required String label,
     required String hint,
     required IconData icon,
+    required Color textColor,
     int maxLines = 1,
     TextInputType keyboardType = TextInputType.text,
     String? Function(String?)? validator,
   }) {
+    final accent = ThemeProvider.accent(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fillColor = isDark ? const Color(0xFF1E1E1E) : AppTheme.inputFill(context);
+    final hintColor = isDark ? const Color(0xFF666666) : AppTheme.textSecondaryLight;
+    final labelColor = isDark ? const Color(0xFFB3B3B3) : AppTheme.textSecondaryLight;
+    
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: fillColor,
         borderRadius: BorderRadius.circular(14),
       ),
       child: TextFormField(
@@ -478,22 +493,20 @@ class _CreateScreenState extends State<CreateScreen> {
         maxLines: maxLines,
         keyboardType: keyboardType,
         validator: validator,
-        style: const TextStyle(color: Colors.white, fontSize: 14),
+        style: TextStyle(color: textColor, fontSize: 14),
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
-          hintStyle: const TextStyle(color: Color(0xFF666666), fontSize: 13),
-          labelStyle:
-              const TextStyle(color: Color(0xFFB3B3B3), fontSize: 13),
-          prefixIcon: Icon(icon, color: const Color(0xFFFF5E00), size: 20),
+          hintStyle: TextStyle(color: hintColor, fontSize: 13),
+          labelStyle: TextStyle(color: labelColor, fontSize: 13),
+          prefixIcon: Icon(icon, color: accent, size: 20),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: BorderSide.none,
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide:
-                const BorderSide(color: Color(0xFFFF5E00), width: 1.5),
+            borderSide: BorderSide(color: accent, width: 1.5),
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
@@ -507,9 +520,14 @@ class _CreateScreenState extends State<CreateScreen> {
   }
 
   Widget _buildDatePicker(Color surfaceColor, Color textColor, Color secondaryColor) {
+    final accent = ThemeProvider.accent(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fillColor = isDark ? const Color(0xFF1E1E1E) : AppTheme.inputFill(context);
+    final hintColor = isDark ? const Color(0xFF666666) : AppTheme.textSecondaryLight;
+    
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: fillColor,
         borderRadius: BorderRadius.circular(14),
       ),
       child: InkWell(
@@ -519,14 +537,14 @@ class _CreateScreenState extends State<CreateScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              const Icon(Icons.calendar_today,
-                  color: Color(0xFFFF5E00), size: 20),
+              Icon(Icons.calendar_today,
+                  color: accent, size: 20),
               const SizedBox(width: 12),
               Text(
                 _selectedDate == null ? 'Дата проведения' : '${_selectedDate!.day}.${_selectedDate!.month}.${_selectedDate!.year}',
                 style: TextStyle(
                   color:
-                      _selectedDate == null ? const Color(0xFF666666) : Colors.white,
+                      _selectedDate == null ? hintColor : (isDark ? Colors.white : AppTheme.textMainLight),
                   fontSize: 14,
                 ),
               ),
@@ -534,8 +552,8 @@ class _CreateScreenState extends State<CreateScreen> {
               if (_selectedDate != null)
                 GestureDetector(
                   onTap: () => setState(() => _selectedDate = null),
-                  child: const Icon(Icons.close,
-                      color: Color(0xFF666666), size: 18),
+                  child: Icon(Icons.close,
+                      color: hintColor, size: 18),
                 ),
             ],
           ),
@@ -546,24 +564,30 @@ class _CreateScreenState extends State<CreateScreen> {
 
   Widget _buildCategorySelector(
       Color surfaceColor, Color textColor, Color secondaryColor) {
+    final accent = ThemeProvider.accent(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fillColor = isDark ? const Color(0xFF1E1E1E) : AppTheme.inputFill(context);
+    final unselectedColor = isDark ? const Color(0xFFB3B3B3) : AppTheme.textSecondaryLight;
+    final unselectedBorder = isDark ? const Color(0xFF3A3A3A) : AppTheme.cardBorder(context);
+    
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: fillColor,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 4, bottom: 8),
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
             child: Row(
               children: [
-                Icon(Icons.category, color: Color(0xFFFF5E00), size: 20),
-                SizedBox(width: 12),
+                Icon(Icons.category, color: accent, size: 20),
+                const SizedBox(width: 12),
                 Text(
                   'Категория',
-                  style: TextStyle(color: Color(0xFFB3B3B3), fontSize: 13),
+                  style: TextStyle(color: secondaryColor, fontSize: 13),
                 ),
               ],
             ),
@@ -581,13 +605,13 @@ class _CreateScreenState extends State<CreateScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? const Color(0xFFFF5E00)
+                            ? accent
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: isSelected
-                              ? const Color(0xFFFF5E00)
-                              : const Color(0xFF3A3A3A),
+                              ? accent
+                              : unselectedBorder,
                         ),
                       ),
                       child: Column(
@@ -600,7 +624,7 @@ class _CreateScreenState extends State<CreateScreen> {
                                     : Icons.flash_on,
                             color: isSelected
                                 ? Colors.white
-                                : const Color(0xFFB3B3B3),
+                                : unselectedColor,
                             size: 22,
                           ),
                           const SizedBox(height: 2),
@@ -609,7 +633,7 @@ class _CreateScreenState extends State<CreateScreen> {
                             style: TextStyle(
                               color: isSelected
                                   ? Colors.white
-                                  : const Color(0xFFB3B3B3),
+                                  : unselectedColor,
                               fontSize: 11,
                               fontWeight: isSelected
                                   ? FontWeight.bold
@@ -630,15 +654,20 @@ class _CreateScreenState extends State<CreateScreen> {
   }
 
   Widget _buildImagePicker(Color surfaceColor, Color textColor, Color secondaryColor) {
+    final accent = ThemeProvider.accent(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fillColor = isDark ? const Color(0xFF1E1E1E) : AppTheme.inputFill(context);
+    final hintColor = isDark ? const Color(0xFFB3B3B3) : AppTheme.textSecondaryLight;
+    
     return Container(
       width: double.infinity,
       height: 180,
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: fillColor,
         borderRadius: BorderRadius.circular(14),
         border: _imageFile == null
             ? Border.all(
-                color: const Color(0xFFFF5E00).withValues(alpha: 0.3),
+                color: accent.withValues(alpha: 0.3),
                 width: 1.5,
                 strokeAlign: BorderSide.strokeAlignInside,
               )
@@ -680,13 +709,13 @@ class _CreateScreenState extends State<CreateScreen> {
                       color: Colors.black.withValues(alpha: 0.7),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.check_circle,
-                            color: Color(0xFFFF5E00), size: 14),
-                        SizedBox(width: 4),
-                        Text(
+                            color: ThemeProvider.accent(context), size: 14),
+                        const SizedBox(width: 4),
+                        const Text(
                           'Фото прикреплено',
                           style: TextStyle(color: Colors.white, fontSize: 10),
                         ),
@@ -704,20 +733,20 @@ class _CreateScreenState extends State<CreateScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFF5E00).withValues(alpha: 0.1),
+                      color: ThemeProvider.accent(context).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.add_photo_alternate_outlined,
-                      color: Color(0xFFFF5E00),
+                      color: ThemeProvider.accent(context),
                       size: 36,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Нажмите, чтобы загрузить фото',
                     style: TextStyle(
-                      color: Color(0xFFB3B3B3),
+                      color: hintColor,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),

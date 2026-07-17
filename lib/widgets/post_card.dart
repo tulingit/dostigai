@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
+import '../core/theme_provider.dart';
 import '../models/achievement.dart';
 import '../screens/comments_screen.dart';
 import '../screens/challenge_screen.dart';
+import '../screens/user_profile_screen.dart';
 
 class PostCard extends StatefulWidget {
   final Achievement achievement;
@@ -37,7 +39,7 @@ class _PostCardState extends State<PostCard> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: surfaceColor,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -71,76 +73,90 @@ class _PostCardState extends State<PostCard> {
     Color textColor,
     Color secondaryColor,
   ) {
-    return Padding(
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: gradient,
-            ),
-            child: Center(
-              child: Text(
-                a.userName.isNotEmpty ? a.userName[0].toUpperCase() : '?',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+    return InkWell(
+      onTap: () => _openUserProfile(context, a.userName),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: gradient,
               ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  a.userName,
-                  style: TextStyle(
-                    color: textColor,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+              child: Center(
+                child: Text(
+                  a.userName.isNotEmpty ? a.userName[0].toUpperCase() : '?',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  _formatDate(a.date),
-                  style: TextStyle(color: secondaryColor, fontSize: 11),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              gradient: gradient,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              a.category.toUpperCase(),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 9,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.8,
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    a.userName,
+                    style: TextStyle(
+                      color: textColor,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _formatDate(a.date),
+                    style: TextStyle(color: secondaryColor, fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                gradient: gradient,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                a.category.toUpperCase(),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 9,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _openUserProfile(BuildContext context, String userName) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => UserProfileScreen(userName: userName),
       ),
     );
   }
 
   Widget _buildImage(String url) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final imageBg = isDark ? const Color(0xFF2A2A2A) : AppTheme.chipBackground(context);
+    
     return Container(
       height: 220,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFF2A2A2A),
+        color: imageBg,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(0),
@@ -150,7 +166,7 @@ class _PostCardState extends State<PostCard> {
           errorBuilder: (context, error, stackTrace) => Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [const Color(0xFF2A2A2A), const Color(0xFF1E1E1E)],
+                colors: [imageBg, AppTheme.cardSurface(context)],
               ),
             ),
             child: const Center(
@@ -238,16 +254,34 @@ class _PostCardState extends State<PostCard> {
         children: [
           _actionButton(
             icon: _liked ? Icons.favorite : Icons.favorite_outline,
-            label: _liked ? 'В закладках' : 'Нравится',
+            label: _liked ? 'Вам понравилось' : 'Нравится',
             color: _liked ? Colors.red : secondaryColor,
             onTap: () async {
               if (_isLiking) return;
+              final wasLiked = _liked;
               setState(() {
                 _isLiking = true;
                 _liked = !_liked;
+                // Обновляем счётчик лайков локально
+                if (_liked) {
+                  a.likes++;
+                } else {
+                  a.likes--;
+                }
               });
               await widget.onLike();
               setState(() => _isLiking = false);
+              
+              // Показываем уведомление если убрали лайк
+              if (wasLiked && mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: const Text('Лайк убран'),
+                    backgroundColor: Colors.grey,
+                    duration: const Duration(seconds: 1),
+                  ),
+                );
+              }
             },
           ),
           _actionButton(
@@ -299,6 +333,9 @@ class _PostCardState extends State<PostCard> {
     Color surfaceColor,
   ) {
     final previewComments = a.comments.take(2).toList();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final commentAvatarBg = isDark ? const Color(0xFF3A3A3A) : AppTheme.chipBackground(context);
+    
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       child: Column(
@@ -311,9 +348,9 @@ class _PostCardState extends State<PostCard> {
                 Container(
                   width: 24,
                   height: 24,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Color(0xFF3A3A3A),
+                    color: commentAvatarBg,
                   ),
                   child: Center(
                     child: Text(
@@ -370,7 +407,7 @@ class _PostCardState extends State<PostCard> {
         child: Text(
           'Посмотреть все комментарии (${a.comments.length})',
           style: TextStyle(
-            color: const Color(0xFFFF5E00),
+            color: ThemeProvider.accent(context),
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),

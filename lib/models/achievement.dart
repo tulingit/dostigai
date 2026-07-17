@@ -100,6 +100,7 @@ class Achievement {
   int likes;
   List<Comment> comments;
   String imageUrl;
+  String? location; // Место проведения
   Challenge? challenge;
 
   Achievement({
@@ -115,6 +116,7 @@ class Achievement {
     this.likes = 0,
     this.comments = const [],
     required this.imageUrl,
+    this.location,
     this.challenge,
   });
 

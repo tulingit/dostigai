@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import '../core/theme.dart';
+import '../core/theme_provider.dart';
 import 'settings_screen.dart';
 
 /// Категория-интерес пользователя
@@ -34,7 +35,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   // Данные профиля
   final _nameController = TextEditingController(text: 'Михаил');
-  final _bioController = TextEditingController(text: 'Достигай и побеждай');
+  final _statusController = TextEditingController(text: 'Достигай и побеждай');
   String _location = 'Санкт-Петербург';
 
   // Интересы
@@ -79,7 +80,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void dispose() {
     _nameController.dispose();
-    _bioController.dispose();
+    _statusController.dispose();
     super.dispose();
   }
 
@@ -153,7 +154,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _buildEditForm(textColor, secondaryColor, surfaceColor),
                   ] else ...[
                     // Режим просмотра
-                    _buildBio(textColor, secondaryColor),
+                    _buildStatus(textColor, secondaryColor),
                     const SizedBox(height: 16),
 
                     // Местоположение
@@ -204,8 +205,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                const Color(0xFFFF5E00),
-                const Color(0xFFFF8C00).withValues(alpha: 0.8),
+                ThemeProvider.accent(context),
+                ThemeProvider.accentSecondary(context).withValues(alpha: 0.8),
                 const Color(0xFF121212).withValues(alpha: 0.0),
               ],
               begin: Alignment.topCenter,
@@ -272,9 +273,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   onPressed: () {
+                    final provider = ThemeProvider.of(context);
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => const SettingsScreen(),
+                        builder: (_) => SettingsScreen(
+                          currentTheme: provider?.themeMode ?? ThemeModeSetting.dark,
+                          currentAccentColors: provider?.accentColors,
+                          onThemeChanged: (mode) => provider?.onThemeChanged(mode),
+                          onAccentColorsChanged: (colors) => provider?.onAccentColorsChanged(colors),
+                        ),
                       ),
                     );
                   },
@@ -301,21 +308,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Container(
                 width: 88,
                 height: 88,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFF5E00), Color(0xFFFFAB00)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFFF5E00).withValues(alpha: 0.35),
-                      blurRadius: 20,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [ThemeProvider.accent(context), ThemeProvider.accentSecondary(context)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: ThemeProvider.accent(context).withValues(alpha: 0.35),
+                    blurRadius: 20,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
                 child: ClipOval(
                   child: _avatarFile != null
                       ? Image.file(
@@ -338,7 +345,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFF5E00),
+                      color: ThemeProvider.accent(context),
                       shape: BoxShape.circle,
                       border: Border.all(color: const Color(0xFF121212), width: 2),
                     ),
@@ -382,15 +389,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _miniStat(IconData icon, String value, String label) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondaryColor = isDark ? const Color(0xFFB3B3B3) : AppTheme.textSecondaryLight;
+    
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: const Color(0xFFFF5E00)),
+        Icon(icon, size: 14, color: ThemeProvider.accent(context)),
         const SizedBox(width: 4),
         Text(
           value,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: isDark ? Colors.white : AppTheme.textMainLight,
             fontSize: 14,
             fontWeight: FontWeight.bold,
           ),
@@ -399,7 +409,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Text(
           label,
           style: TextStyle(
-            color: const Color(0xFFB3B3B3),
+            color: secondaryColor,
             fontSize: 11,
           ),
         ),
@@ -407,23 +417,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // ─────────────── БИО ───────────────
+  // ─────────────── СТАТУС ───────────────
 
-  Widget _buildBio(Color textColor, Color secondaryColor) {
+  Widget _buildStatus(Color textColor, Color secondaryColor) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
-          const Icon(Icons.format_quote,
-              color: Color(0xFFFF5E00), size: 20),
+          Icon(Icons.format_quote,
+              color: ThemeProvider.accent(context), size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              _bioController.text,
+              _statusController.text,
               style: TextStyle(
                 color: secondaryColor,
                 fontSize: 13,
@@ -442,8 +452,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildLocationChip(Color textColor, Color secondaryColor) {
     return Row(
       children: [
-        const Icon(Icons.location_on_outlined,
-            color: Color(0xFFFF5E00), size: 16),
+        Icon(Icons.location_on_outlined,
+            color: ThemeProvider.accent(context), size: 16),
         const SizedBox(width: 6),
         Text(
           _location,
@@ -456,6 +466,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // ─────────────── ИНТЕРЕСЫ ───────────────
 
   Widget _buildInterestsSection(Color textColor, Color surfaceColor) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final unselectedColor = isDark ? const Color(0xFF2A2A2A) : AppTheme.chipBackground(context);
+    final unselectedBorder = isDark ? const Color(0xFF3A3A3A) : AppTheme.cardBorder(context);
+    final unselectedIcon = isDark ? const Color(0xFF666666) : AppTheme.textSecondaryLight;
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -473,10 +488,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             if (_isEditing)
               GestureDetector(
                 onTap: _toggleEdit,
-                child: const Text(
+                child: Text(
                   'Готово',
                   style: TextStyle(
-                    color: Color(0xFFFF5E00),
+                    color: ThemeProvider.accent(context),
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -504,12 +519,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           : null,
                       color: interest.selected
                           ? null
-                          : const Color(0xFF2A2A2A),
+                          : unselectedColor,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: interest.selected
                             ? Colors.transparent
-                            : const Color(0xFF3A3A3A),
+                            : unselectedBorder,
                       ),
                       boxShadow: interest.selected
                           ? [
@@ -528,7 +543,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           interest.icon,
                           color: interest.selected
                               ? Colors.white
-                              : const Color(0xFF666666),
+                              : unselectedIcon,
                           size: 28,
                         ),
                         const SizedBox(height: 6),
@@ -537,7 +552,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           style: TextStyle(
                             color: interest.selected
                                 ? Colors.white
-                                : const Color(0xFF666666),
+                                : unselectedIcon,
                             fontSize: 12,
                             fontWeight: interest.selected
                                 ? FontWeight.bold
@@ -616,10 +631,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required LinearGradient gradient,
     required Color textColor,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondaryColor = isDark ? const Color(0xFF666666) : AppTheme.textSecondaryLight;
+    
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -644,8 +662,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF666666),
+            style: TextStyle(
+              color: secondaryColor,
               fontSize: 10,
             ),
           ),
@@ -659,15 +677,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildProgressCard(
       Color textColor, Color surfaceColor, Color secondaryColor) {
     final color = _progressPercent > 70
-        ? const Color(0xFFFF5E00)
+        ? ThemeProvider.accent(context)
         : (_progressPercent > 40
             ? const Color(0xFF00C8FF)
             : const Color(0xFF6C63FF));
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final progressBg = isDark ? const Color(0xFF2A2A2A) : AppTheme.chipBackground(context);
 
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -705,7 +725,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             borderRadius: BorderRadius.circular(6),
             child: LinearProgressIndicator(
               value: _progressPercent / 100,
-              backgroundColor: const Color(0xFF2A2A2A),
+              backgroundColor: progressBg,
               valueColor: AlwaysStoppedAnimation<Color>(color),
               minHeight: 10,
             ),
@@ -762,11 +782,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _miniAchievementCard(
       LinearGradient gradient, String title, String subtitle) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : AppTheme.textMainLight;
+    final secondaryColor = isDark ? const Color(0xFF666666) : AppTheme.textSecondaryLight;
+    
     return Container(
       width: 110,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -784,16 +808,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 8),
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: textColor,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
           ),
           Text(
             subtitle,
-            style: const TextStyle(
-              color: Color(0xFF666666),
+            style: TextStyle(
+              color: secondaryColor,
               fontSize: 10,
             ),
           ),
@@ -810,11 +834,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       height: 50,
       child: OutlinedButton.icon(
         onPressed: _toggleEdit,
-        icon: const Icon(Icons.edit_outlined, size: 20),
-        label: const Text('Редактировать профиль'),
+        icon: Icon(Icons.edit_outlined, size: 20, color: ThemeProvider.accent(context)),
+        label: Text('Редактировать профиль', style: TextStyle(color: ThemeProvider.accent(context))),
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFFFF5E00)),
-          foregroundColor: const Color(0xFFFF5E00),
+          side: BorderSide(color: ThemeProvider.accent(context)),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -827,6 +850,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildEditForm(
       Color textColor, Color secondaryColor, Color surfaceColor) {
+    final accent = ThemeProvider.accent(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fillColor = isDark ? const Color(0xFF1E1E1E) : AppTheme.inputFill(context);
+    final hintColor = isDark ? const Color(0xFF666666) : AppTheme.textSecondaryLight;
+    final labelColor = isDark ? const Color(0xFFB3B3B3) : AppTheme.textSecondaryLight;
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -836,20 +865,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
           controller: _nameController,
           label: 'Имя',
           icon: Icons.person,
+          textColor: textColor,
+          fillColor: fillColor,
+          hintColor: hintColor,
+          labelColor: labelColor,
         ),
         const SizedBox(height: 12),
-        // Биография
+        // Статус
         _editField(
-          controller: _bioController,
-          label: 'О себе',
+          controller: _statusController,
+          label: 'Статус',
           icon: Icons.edit_note,
           maxLines: 2,
+          textColor: textColor,
+          fillColor: fillColor,
+          hintColor: hintColor,
+          labelColor: labelColor,
         ),
         const SizedBox(height: 12),
         // Местоположение
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFF1E1E1E),
+            color: fillColor,
             borderRadius: BorderRadius.circular(14),
           ),
           child: InkWell(
@@ -860,16 +897,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
                 children: [
-                  const Icon(Icons.location_on_outlined,
-                      color: Color(0xFFFF5E00), size: 22),
+                  Icon(Icons.location_on_outlined,
+                      color: accent, size: 22),
                   const SizedBox(width: 12),
                   Text(
                     _location,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: TextStyle(color: textColor, fontSize: 14),
                   ),
                   const Spacer(),
-                  const Icon(Icons.arrow_drop_down,
-                      color: Color(0xFF666666), size: 22),
+                  Icon(Icons.arrow_drop_down,
+                      color: hintColor, size: 22),
                 ],
               ),
             ),
@@ -891,8 +928,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _toggleEdit();
                 },
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF3A3A3A)),
-                  foregroundColor: const Color(0xFF666666),
+                  side: BorderSide(color: AppTheme.cardBorder(context)),
+                  foregroundColor: hintColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -906,7 +943,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: ElevatedButton(
                 onPressed: _toggleEdit,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFF5E00),
+                  backgroundColor: accent,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -930,31 +967,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required TextEditingController controller,
     required String label,
     required IconData icon,
+    required Color textColor,
+    required Color fillColor,
+    required Color hintColor,
+    required Color labelColor,
     int maxLines = 1,
   }) {
+    final accent = ThemeProvider.accent(context);
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: fillColor,
         borderRadius: BorderRadius.circular(14),
       ),
       child: TextField(
         controller: controller,
         maxLines: maxLines,
-        style: const TextStyle(color: Colors.white, fontSize: 14),
+        style: TextStyle(color: textColor, fontSize: 14),
         decoration: InputDecoration(
           labelText: label,
-          labelStyle:
-              const TextStyle(color: Color(0xFFB3B3B3), fontSize: 13),
-          prefixIcon:
-              Icon(icon, color: const Color(0xFFFF5E00), size: 22),
+          labelStyle: TextStyle(color: labelColor, fontSize: 13),
+          prefixIcon: Icon(icon, color: accent, size: 22),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: BorderSide.none,
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide:
-                const BorderSide(color: Color(0xFFFF5E00), width: 1.5),
+            borderSide: BorderSide(color: accent, width: 1.5),
           ),
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -1000,7 +1039,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     city,
                     style: TextStyle(
                       color: _location == city
-                          ? const Color(0xFFFF5E00)
+                          ? ThemeProvider.accent(context)
                           : Colors.white,
                       fontWeight: _location == city
                           ? FontWeight.bold
@@ -1012,7 +1051,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked,
                     color: _location == city
-                        ? const Color(0xFFFF5E00)
+                        ? ThemeProvider.accent(context)
                         : const Color(0xFF666666),
                   ),
                   onTap: () {
@@ -1031,7 +1070,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _clearEdit() {
     _nameController.text = 'Михаил';
-    _bioController.text = 'Достигай и побеждай';
+    _statusController.text = 'Достигай и побеждай';
     _location = 'Санкт-Петербург';
     for (final interest in _interests) {
       interest.selected = ['Sport', 'Life'].contains(interest.name);
