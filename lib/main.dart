@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:dostigai_flutter/core/theme.dart';
 import 'package:dostigai_flutter/core/theme_provider.dart';
 import 'package:dostigai_flutter/screens/splash_screen.dart';
+import 'package:dostigai_flutter/widgets/animated_gradient_background.dart';
 
 void main() {
   runApp(const DostigaiApp());
@@ -48,6 +49,11 @@ class _DostigaiAppState extends State<DostigaiApp> {
             ? ThemeMode.system
             : (_themeMode == ThemeModeSetting.dark ? ThemeMode.dark : ThemeMode.light),
         home: const SplashScreen(),
+        builder: (context, child) {
+          return AnimatedGradientBackground(
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
       ),
     );
   }

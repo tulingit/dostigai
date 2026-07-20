@@ -3,6 +3,7 @@ import '../core/theme.dart';
 import '../core/theme_provider.dart';
 import '../data/goals_data.dart';
 import '../models/goal.dart';
+import 'challenges_main_screen.dart';
 
 /// Экран выбора цели. Пользователь выбирает одну цель,
 /// которая отображается в хедере ленты.
@@ -127,6 +128,11 @@ class _GoalsScreenState extends State<GoalsScreen> {
               ),
               const SizedBox(height: 24),
 
+              // Кнопка перехода к челленджам
+              _buildChallengesButton(),
+
+              const SizedBox(height: 24),
+
               // Сетка целей
               ...goals.map((goal) => Padding(
                     padding: const EdgeInsets.only(bottom: 12),
@@ -136,6 +142,89 @@ class _GoalsScreenState extends State<GoalsScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildChallengesButton() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = ThemeProvider.accent(context);
+    final bgColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
+    final textColor = isDark ? AppTheme.textMain : AppTheme.textMainLight;
+    final secondaryColor =
+        isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight;
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => const ChallengesMainScreen(),
+          ),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: accent.withValues(alpha: 0.3),
+            width: 1.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: accent.withValues(alpha: 0.15),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: ThemeProvider.primaryGradient(context),
+              ),
+              child: const Icon(
+                Icons.sports_kabaddi,
+                color: Colors.white,
+                size: 26,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Челленджи',
+                    style: TextStyle(
+                      color: textColor,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Полученные и отправленные челленджи',
+                    style: TextStyle(
+                      color: secondaryColor,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios,
+              color: accent,
+              size: 16,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
