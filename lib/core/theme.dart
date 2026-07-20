@@ -1,5 +1,13 @@
 import 'package:flutter/material.dart';
 
+/// Уровень редкости достижения
+enum RarityLevel {
+  normal,
+  bronze,
+  silver,
+  gold,
+}
+
 class AppTheme {
   // Цвета в духе Яндекс Музыки (тёмная тема, насыщенные градиенты)
   static const Color primaryDark = Color(0xFF121212); // Почти чёрный фон
@@ -57,6 +65,39 @@ class AppTheme {
     end: Alignment.bottomRight,
   );
 
+  // Цвета для редких достижений
+  static const Color rarityGold = Color(0xFFFFD700); // Золото
+  static const Color raritySilver = Color(0xFFC0C0C0); // Серебро
+  static const Color rarityBronze = Color(0xFFCD7F32); // Бронза
+
+  // Градиенты для редких достижений
+  static LinearGradient gradientGold = const LinearGradient(
+    colors: [Color(0xFFFFD700), Color(0xFFFFA500)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static LinearGradient gradientSilver = const LinearGradient(
+    colors: [Color(0xFFC0C0C0), Color(0xFFA9A9A9)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static LinearGradient gradientBronze = const LinearGradient(
+    colors: [Color(0xFFCD7F32), Color(0xFF8B4513)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  /// Определяет уровень редкости достижения
+  /// < 1% - золото, < 5% - серебро, < 10% - бронза
+  static RarityLevel getRarityLevel(double rarityPercent) {
+    if (rarityPercent < 1.0) return RarityLevel.gold;
+    if (rarityPercent < 5.0) return RarityLevel.silver;
+    if (rarityPercent < 10.0) return RarityLevel.bronze;
+    return RarityLevel.normal;
+  }
+
   // Получаем градиент по категории
   static LinearGradient getGradientForCategory(String category) {
     switch (category.toLowerCase()) {
@@ -66,6 +107,20 @@ class AppTheme {
         return gradientExtreme;
       default:
         return gradientLife;
+    }
+  }
+
+  // Получаем градиент по уровню редкости
+  static LinearGradient getGradientForRarity(RarityLevel level) {
+    switch (level) {
+      case RarityLevel.gold:
+        return gradientGold;
+      case RarityLevel.silver:
+        return gradientSilver;
+      case RarityLevel.bronze:
+        return gradientBronze;
+      default:
+        return gradientExtreme;
     }
   }
 

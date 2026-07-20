@@ -5,6 +5,7 @@ import '../models/achievement.dart';
 import '../screens/comments_screen.dart';
 import '../screens/challenge_screen.dart';
 import '../screens/user_profile_screen.dart';
+import '../core/page_transitions.dart';
 
 class PostCard extends StatefulWidget {
   final Achievement achievement;
@@ -29,42 +30,82 @@ class _PostCardState extends State<PostCard> {
   @override
   Widget build(BuildContext context) {
     final a = widget.achievement;
-    final gradient = AppTheme.getGradientForCategory(a.category);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surfaceColor = isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight;
     final textColor = isDark ? AppTheme.textMain : AppTheme.textMainLight;
     final secondaryColor =
         isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight;
+    
+    // Определяем уровень редкости
+    final rarityLevel = AppTheme.getRarityLevel(a.rarityPercent);
+    final gradient = rarityLevel == RarityLevel.normal
+        ? AppTheme.getGradientForCategory(a.category)
+        : AppTheme.getGradientForRarity(rarityLevel);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(20),
+        border: rarityLevel != RarityLevel.normal
+            ? Border.all(
+                color: _getRarityColor(rarityLevel),
+                width: 2,
+              )
+            : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.15),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
+          if (rarityLevel == RarityLevel.gold)
+            BoxShadow(
+              color: AppTheme.rarityGold.withValues(alpha: 0.3),
+              blurRadius: 20,
+              offset: const Offset(0, 0),
+            ),
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          _buildHeader(a, gradient, textColor, secondaryColor),
-          _buildImage(a.imageUrl),
-          _buildDescription(a, textColor, secondaryColor),
-          _buildStats(a, secondaryColor),
-          _buildActions(a, secondaryColor),
-          if (a.comments.isNotEmpty)
-            _buildCommentPreviews(a, textColor, secondaryColor, surfaceColor),
-          if (a.comments.length > 2)
-            _buildViewAllComments(a, textColor, secondaryColor),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(a, gradient, textColor, secondaryColor, rarityLevel),
+              _buildImage(a.imageUrl),
+              _buildDescription(a, textColor, secondaryColor),
+              _buildStats(a, secondaryColor),
+              _buildActions(a, secondaryColor),
+              if (a.comments.isNotEmpty)
+                _buildCommentPreviews(a, textColor, secondaryColor, surfaceColor),
+              if (a.comments.length > 2)
+                _buildViewAllComments(a, textColor, secondaryColor),
+            ],
+          ),
+          if (rarityLevel == RarityLevel.gold)
+            Positioned(
+              top: 12,
+              right: 12,
+              child: _GoldGlowEffect(),
+            ),
         ],
       ),
     );
+  }
+
+  Color _getRarityColor(RarityLevel level) {
+    switch (level) {
+      case RarityLevel.gold:
+        return AppTheme.rarityGold;
+      case RarityLevel.silver:
+        return AppTheme.raritySilver;
+      case RarityLevel.bronze:
+        return AppTheme.rarityBronze;
+      default:
+        return Colors.transparent;
+    }
   }
 
   Widget _buildHeader(
@@ -72,6 +113,7 @@ class _PostCardState extends State<PostCard> {
     LinearGradient gradient,
     Color textColor,
     Color secondaryColor,
+    RarityLevel rarityLevel,
   ) {
     return InkWell(
       onTap: () => _openUserProfile(context, a.userName),
@@ -142,8 +184,8 @@ class _PostCardState extends State<PostCard> {
 
   void _openUserProfile(BuildContext context, String userName) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => UserProfileScreen(userName: userName),
+      SmoothPageTransitions.fadeSlide(
+        page: UserProfileScreen(userName: userName),
       ),
     );
   }
@@ -270,6 +312,7 @@ class _PostCardState extends State<PostCard> {
                 }
               });
               await widget.onLike();
+              if (!mounted) return;
               setState(() => _isLiking = false);
               
               // Показываем уведомление если убрали лайк
@@ -418,8 +461,8 @@ class _PostCardState extends State<PostCard> {
 
   void _openComments(BuildContext context, Achievement achievement) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => CommentsScreen(
+      SmoothPageTransitions.fadeScale(
+        page: CommentsScreen(
           achievement: achievement,
           onRefresh: widget.onRefresh,
         ),
@@ -429,8 +472,8 @@ class _PostCardState extends State<PostCard> {
 
   void _openChallenge(BuildContext context, Achievement achievement) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ChallengeScreen(
+      SmoothPageTransitions.fadeScale(
+        page: ChallengeScreen(
           achievement: achievement,
         ),
       ),
@@ -446,5 +489,61 @@ class _PostCardState extends State<PostCard> {
     if (diff.inDays == 1) return 'вчера';
     if (diff.inDays < 7) return '${diff.inDays} дн. назад';
     return '${date.day}.${date.month}.${date.year}';
+  }
+}
+
+/// Эффект сияния для золотых достижений
+class _GoldGlowEffect extends StatefulWidget {
+  @override
+  State<_GoldGlowEffect> createState() => _GoldGlowEffectState();
+}
+
+class _GoldGlowEffectState extends State<_GoldGlowEffect>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(seconds: 2),
+      vsync: this,
+    )..repeat(reverse: true);
+    _animation = Tween<double>(begin: 0.3, end: 0.8).animate(_controller);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) {
+        return Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppTheme.rarityGold.withValues(alpha: _animation.value),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.rarityGold.withValues(alpha: _animation.value * 0.5),
+                blurRadius: 12,
+                spreadRadius: 2,
+              ),
+            ],
+          ),
+          child: const Icon(
+            Icons.star,
+            color: Colors.white,
+            size: 16,
+          ),
+        );
+      },
+    );
   }
 }

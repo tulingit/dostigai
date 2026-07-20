@@ -43,8 +43,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _applyTheme(ThemeModeSetting mode) {
     setState(() => _selectedTheme = mode);
-    // Вызываем callback если передан, иначе обращаемся к ThemeProvider напрямую
-    widget.onThemeChanged?.call(mode);
+    // Используем provider, который пробросит изменения в главный виджет
     final provider = ThemeProvider.of(context);
     provider?.onThemeChanged(mode);
   }

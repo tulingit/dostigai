@@ -193,263 +193,253 @@ class _CreateScreenState extends State<CreateScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? AppTheme.primaryDark : AppTheme.primaryLight;
     final surfaceColor = isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight;
     final textColor = isDark ? AppTheme.textMain : AppTheme.textMainLight;
     final secondaryColor =
         isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight;
 
-    return Scaffold(
-      backgroundColor: bgColor,
-      appBar: AppBar(
-        title: Text(
-          'Новое достижение',
-          style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // --- Заголовок с иконкой ---
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [ThemeProvider.accent(context), ThemeProvider.accentSecondary(context)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // --- Заголовок с иконкой ---
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [ThemeProvider.accent(context), ThemeProvider.accentSecondary(context)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.emoji_events,
-                            color: Colors.white,
-                            size: 28,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Новое достижение',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              SizedBox(height: 4),
-                              Text(
-                                'Заполните форму для отправки\nна проверку администратору',
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 13,
-                                  height: 1.3,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                borderRadius: BorderRadius.circular(20),
               ),
-
-              const SizedBox(height: 24),
-
-              // --- Раздел: Личные данные ---
-              _buildSectionTitle('Личные данные', secondaryColor),
-              const SizedBox(height: 12),
-
-              _buildTextField(
-                controller: _fullNameController,
-                label: 'ФИО',
-                hint: 'Иванов Иван Иванович',
-                icon: Icons.person,
-                textColor: textColor,
-                validator: (v) =>
-                    v?.isEmpty ?? true ? 'Введите ФИО' : null,
-              ),
-              const SizedBox(height: 12),
-
-              _buildTextField(
-                controller: _regNumberController,
-                label: 'Регистрационный номер',
-                hint: 'Например: A-12345-24',
-                icon: Icons.tag,
-                textColor: textColor,
-                validator: (v) =>
-                    v?.isEmpty ?? true ? 'Введите номер' : null,
-              ),
-              const SizedBox(height: 12),
-
-              _buildDatePicker(surfaceColor, textColor, secondaryColor),
-
-              const SizedBox(height: 20),
-
-              // --- Раздел: Организация ---
-              _buildSectionTitle('Организация', secondaryColor),
-              const SizedBox(height: 12),
-
-              _buildTextField(
-                controller: _orgNameController,
-                label: 'Название организации',
-                hint: 'Спортивный клуб "Вымпел"',
-                icon: Icons.business,
-                textColor: textColor,
-                validator: (v) =>
-                    v?.isEmpty ?? true ? 'Укажите организацию' : null,
-              ),
-              const SizedBox(height: 12),
-
-              Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _phoneController,
-                      label: 'Телефон',
-                      hint: '+7 (999) 123-45-67',
-                      icon: Icons.phone,
-                      keyboardType: TextInputType.phone,
-                      textColor: textColor,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _buildTextField(
-                      controller: _emailController,
-                      label: 'Email',
-                      hint: 'club@example.com',
-                      icon: Icons.email,
-                      keyboardType: TextInputType.emailAddress,
-                      textColor: textColor,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 20),
-
-              // --- Раздел: Достижение ---
-              _buildSectionTitle('Достижение', secondaryColor),
-              const SizedBox(height: 12),
-
-              _buildCategorySelector(surfaceColor, textColor, secondaryColor),
-              const SizedBox(height: 12),
-
-              _buildTextField(
-                controller: _descriptionController,
-                label: 'Описание достижения',
-                hint: 'Кратко опишите, что было сделано...',
-                icon: Icons.description,
-                maxLines: 3,
-                textColor: textColor,
-              ),
-
-              const SizedBox(height: 20),
-
-              // --- Раздел: Фото-подтверждение ---
-              _buildSectionTitle('Фото-подтверждение', secondaryColor),
-              const SizedBox(height: 12),
-
-              _buildImagePicker(surfaceColor, textColor, secondaryColor),
-
-              const SizedBox(height: 12),
-
-              // Подсказка
-              Row(
-                children: [
-                  Icon(Icons.info_outline,
-                      size: 16, color: ThemeProvider.accent(context)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Обязательно приложите фото диплома, сертификата или другого подтверждающего документа',
-                      style: TextStyle(color: secondaryColor, fontSize: 11, height: 1.3),
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 32),
-
-              // --- Кнопка отправки ---
-              SizedBox(
-                width: double.infinity,
-                height: 54,
-                child: ElevatedButton(
-                  onPressed: _isSubmitting ? null : _submit,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: ThemeProvider.accent(context),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: _isSubmitting
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2.5,
-                          ),
-                        )
-                      : const Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.emoji_events,
+                          color: Colors.white,
+                          size: 28,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.send, size: 20),
-                            SizedBox(width: 10),
                             Text(
-                              'Отправить на проверку',
+                              'Новое достижение',
                               style: TextStyle(
-                                fontSize: 16,
+                                color: Colors.white,
+                                fontSize: 22,
                                 fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'Заполните форму для отправки\nна проверку администратору',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
+                                height: 1.3,
                               ),
                             ),
                           ],
                         ),
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
+            ),
 
-              const SizedBox(height: 8),
+            const SizedBox(height: 24),
 
-              // Текст о проверке
-              Center(
-                child: Text(
-                  'После отправки администратор проверит данные\nи свяжется с организацией для подтверждения',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: secondaryColor,
-                    fontSize: 11,
-                    height: 1.4,
+            // --- Раздел: Личные данные ---
+            _buildSectionTitle('Личные данные', secondaryColor),
+            const SizedBox(height: 12),
+
+            _buildTextField(
+              controller: _fullNameController,
+              label: 'ФИО',
+              hint: 'Иванов Иван Иванович',
+              icon: Icons.person,
+              textColor: textColor,
+              validator: (v) =>
+                  v?.isEmpty ?? true ? 'Введите ФИО' : null,
+            ),
+            const SizedBox(height: 12),
+
+            _buildTextField(
+              controller: _regNumberController,
+              label: 'Регистрационный номер',
+              hint: 'Например: A-12345-24',
+              icon: Icons.tag,
+              textColor: textColor,
+              validator: (v) =>
+                  v?.isEmpty ?? true ? 'Введите номер' : null,
+            ),
+            const SizedBox(height: 12),
+
+            _buildDatePicker(surfaceColor, textColor, secondaryColor),
+
+            const SizedBox(height: 20),
+
+            // --- Раздел: Организация ---
+            _buildSectionTitle('Организация', secondaryColor),
+            const SizedBox(height: 12),
+
+            _buildTextField(
+              controller: _orgNameController,
+              label: 'Название организации',
+              hint: 'Спортивный клуб "Вымпел"',
+              icon: Icons.business,
+              textColor: textColor,
+              validator: (v) =>
+                  v?.isEmpty ?? true ? 'Укажите организацию' : null,
+            ),
+            const SizedBox(height: 12),
+
+            Row(
+              children: [
+                Expanded(
+                  child: _buildTextField(
+                    controller: _phoneController,
+                    label: 'Телефон',
+                    hint: '+7 (999) 123-45-67',
+                    icon: Icons.phone,
+                    keyboardType: TextInputType.phone,
+                    textColor: textColor,
                   ),
                 ),
-              ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildTextField(
+                    controller: _emailController,
+                    label: 'Email',
+                    hint: 'club@example.com',
+                    icon: Icons.email,
+                    keyboardType: TextInputType.emailAddress,
+                    textColor: textColor,
+                  ),
+                ),
+              ],
+            ),
 
-              const SizedBox(height: 40),
-            ],
-          ),
+            const SizedBox(height: 20),
+
+            // --- Раздел: Достижение ---
+            _buildSectionTitle('Достижение', secondaryColor),
+            const SizedBox(height: 12),
+
+            _buildCategorySelector(surfaceColor, textColor, secondaryColor),
+            const SizedBox(height: 12),
+
+            _buildTextField(
+              controller: _descriptionController,
+              label: 'Описание достижения',
+              hint: 'Кратко опишите, что было сделано...',
+              icon: Icons.description,
+              maxLines: 3,
+              textColor: textColor,
+            ),
+
+            const SizedBox(height: 20),
+
+            // --- Раздел: Фото-подтверждение ---
+            _buildSectionTitle('Фото-подтверждение', secondaryColor),
+            const SizedBox(height: 12),
+
+            _buildImagePicker(surfaceColor, textColor, secondaryColor),
+
+            const SizedBox(height: 12),
+
+            // Подсказка
+            Row(
+              children: [
+                Icon(Icons.info_outline,
+                    size: 16, color: ThemeProvider.accent(context)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Обязательно приложите фото диплома, сертификата или другого подтверждающего документа',
+                    style: TextStyle(color: secondaryColor, fontSize: 11, height: 1.3),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 32),
+
+            // --- Кнопка отправки ---
+            SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: ElevatedButton(
+                onPressed: _isSubmitting ? null : _submit,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: ThemeProvider.accent(context),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  elevation: 0,
+                ),
+                child: _isSubmitting
+                    ? const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2.5,
+                        ),
+                      )
+                    : const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.send, size: 20),
+                          SizedBox(width: 10),
+                          Text(
+                            'Отправить на проверку',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            // Текст о проверке
+            Center(
+              child: Text(
+                'После отправки администратор проверит данные\nи свяжется с организацией для подтверждения',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: secondaryColor,
+                  fontSize: 11,
+                  height: 1.4,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 40),
+          ],
         ),
       ),
     );

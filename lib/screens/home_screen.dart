@@ -1,8 +1,10 @@
 import 'package:dostigai_flutter/models/achievement.dart';
+import 'package:dostigai_flutter/models/goal.dart';
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../core/theme_provider.dart';
 import '../data/achievements_data.dart';
+import '../data/goals_data.dart';
 import '../widgets/post_card.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -24,10 +26,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   static const List<String> _categories = ['All', 'Sport', 'Life', 'Extreme'];
 
+  Goal? _selectedGoal;
+  final GoalsRepository _goalsRepo = GoalsRepository();
+
   @override
   void initState() {
     super.initState();
     _achievementsFuture = _repo.getAchievements();
+    _loadGoal();
   }
 
   @override
@@ -36,10 +42,18 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  Future<void> _loadGoal() async {
+    final goal = await _goalsRepo.getSelectedGoal();
+    if (mounted) {
+      setState(() => _selectedGoal = goal);
+    }
+  }
+
   Future<void> _refreshData() async {
     setState(() {
       _achievementsFuture = _repo.getAchievements();
     });
+    _loadGoal();
   }
 
   List<Achievement> _processAchievements(List<Achievement> items) {
@@ -178,7 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    return RefreshIndicator(
+  return RefreshIndicator(
       onRefresh: _refreshData,
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -190,17 +204,31 @@ class _HomeScreenState extends State<HomeScreen> {
           if (index == 2) return filterRow;
           final itemIndex = index - 3;
           final item = processedItems[itemIndex];
-          return PostCard(
-            achievement: item,
-            onLike: () async {
-              final updatedList = await _repo.getAchievements();
-              final target =
-                  updatedList.firstWhere((a) => a.id == item.id);
-              target.likes++;
-              await _repo.saveAchievements(updatedList);
-              // Не обновляем весь список, чтобы не скроллить вверх
+          return TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.0, end: 1.0),
+            duration: Duration(milliseconds: 300 + (itemIndex * 50)),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, child) {
+              return Transform.scale(
+                scale: 0.95 + (0.05 * value),
+                child: Opacity(
+                  opacity: value,
+                  child: child,
+                ),
+              );
             },
-            onRefresh: _refreshData,
+            child: PostCard(
+              achievement: item,
+              onLike: () async {
+                final updatedList = await _repo.getAchievements();
+                final target =
+                    updatedList.firstWhere((a) => a.id == item.id);
+                target.likes++;
+                await _repo.saveAchievements(updatedList);
+                setState(() {});
+              },
+              onRefresh: _refreshData,
+            ),
           );
         },
       ),
@@ -211,6 +239,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? AppTheme.textMain : AppTheme.textMainLight;
     final secondaryColor = isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight;
+    final currentCount = (stats['total'] as int);
     
     return Container(
       margin: const EdgeInsets.only(top: 16, left: 16, right: 16, bottom: 8),
@@ -249,98 +278,110 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Center(
-                  child: Icon(Icons.person, color: Colors.white, size: 28),
+                child: Center(
+                  child: Icon(
+                    _selectedGoal?.iconType.iconData ?? Icons.emoji_events,
+                    color: Colors.white,
+                    size: 28,
+                  ),
                 ),
               ),
               const SizedBox(width: 14),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Привет, Исследователь!',
-                    style: TextStyle(
-                      color: textColor,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _selectedGoal != null
+                          ? 'Цель: ${_selectedGoal!.title}'
+                          : 'Выберите цель',
+                      style: TextStyle(
+                        color: textColor,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Продолжай достигать новых высот',
-                    style: TextStyle(
-                      color: secondaryColor,
-                      fontSize: 13,
+                    const SizedBox(height: 4),
+                    Text(
+                      _buildGoalRemainingText(currentCount),
+                      style: TextStyle(
+                        color: secondaryColor,
+                        fontSize: 13,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
           const SizedBox(height: 20),
-          Row(
-            children: [
-              _buildStatItem(
-                icon: Icons.emoji_events,
-                value: '${stats['total']}',
-                label: 'Достижений',
-                textColor: textColor,
-              ),
-              const SizedBox(width: 24),
-              _buildStatItem(
-                icon: Icons.favorite,
-                value: '${stats['totalLikes']}',
-                label: 'Лайков',
-                textColor: textColor,
-              ),
-              const SizedBox(width: 24),
-              _buildStatItem(
-                icon: Icons.category,
-                value: '${stats['categories']}',
-                label: 'Категорий',
-                textColor: textColor,
-              ),
-            ],
-          ),
+          if (_selectedGoal != null)
+            _buildGoalRealProgress(currentCount, secondaryColor)
+          else
+            _buildNoGoalPrompt(secondaryColor),
         ],
       ),
     );
   }
 
-  Widget _buildStatItem({
-    required IconData icon,
-    required String value,
-    required String label,
-    required Color textColor,
-  }) {
-    final secondaryColor = Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFFB3B3B3)
-        : const Color(0xFF666666);
+  String _buildGoalRemainingText(int currentAchievements) {
+    if (_selectedGoal == null) return 'Перейдите в раздел "Цели", чтобы выбрать';
+    final remaining = _selectedGoal!.targetValue - currentAchievements;
+    if (remaining <= 0) return 'Цель достигнута! 🎉';
+    return 'Осталось ${remaining.toInt()} ${_selectedGoal!.unit}';
+  }
+
+  Widget _buildGoalRealProgress(int current, Color secondaryColor) {
+    if (_selectedGoal == null) return const SizedBox.shrink();
+    final progress = (current / _selectedGoal!.targetValue).clamp(0.0, 1.0);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final progressBg = isDark ? const Color(0xFF2A2A2A) : AppTheme.chipBackground(context);
     
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Icon(icon, color: ThemeProvider.accent(context), size: 16),
-            const SizedBox(width: 4),
             Text(
-              value,
+              'Прогресс',
               style: TextStyle(
-                color: textColor,
-                fontSize: 16,
+                color: secondaryColor,
+                fontSize: 12,
+              ),
+            ),
+            Text(
+              '${current.toInt()}/${_selectedGoal!.targetValue.toInt()} ${_selectedGoal!.unit}',
+              style: TextStyle(
+                color: ThemeProvider.accent(context),
+                fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: TextStyle(
-            color: secondaryColor,
-            fontSize: 11,
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: progress,
+            backgroundColor: progressBg,
+            valueColor: AlwaysStoppedAnimation<Color>(ThemeProvider.accent(context)),
+            minHeight: 8,
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildNoGoalPrompt(Color secondaryColor) {
+    return Row(
+      children: [
+        Icon(Icons.info_outline, size: 14, color: ThemeProvider.accent(context)),
+        const SizedBox(width: 8),
+        Text(
+          'Выберите цель в разделе "Цели"',
+          style: TextStyle(color: secondaryColor, fontSize: 12),
         ),
       ],
     );

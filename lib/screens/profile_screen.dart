@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import '../core/theme.dart';
 import '../core/theme_provider.dart';
+import '../core/page_transitions.dart';
 import 'settings_screen.dart';
 
 /// Категория-интерес пользователя
@@ -128,167 +129,157 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final secondaryColor =
         isDark ? AppTheme.textSecondary : AppTheme.textSecondaryLight;
     final surfaceColor = isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight;
-    final bgColor = isDark ? AppTheme.primaryDark : AppTheme.primaryLight;
 
-    return Scaffold(
-      backgroundColor: bgColor,
-      body: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          // --- Шапка с градиентом ---
-          _buildGradientHeader(textColor, secondaryColor),
+    return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        // --- Шапка с градиентом ---
+        _buildGradientHeader(textColor, secondaryColor),
 
-          // --- Контент ---
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Аватар + имя + настройки
-                  _buildProfileHeader(textColor, secondaryColor, surfaceColor),
+        // --- Контент ---
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Аватар + имя + настройки
+                _buildProfileHeader(textColor, secondaryColor, surfaceColor),
+                const SizedBox(height: 16),
+
+                if (_isEditing) ...[
+                  // Режим редактирования
+                  _buildEditForm(textColor, secondaryColor, surfaceColor),
+                ] else ...[
+                  // Режим просмотра
+                  _buildStatus(textColor, secondaryColor),
                   const SizedBox(height: 16),
 
-                  if (_isEditing) ...[
-                    // Режим редактирования
-                    _buildEditForm(textColor, secondaryColor, surfaceColor),
-                  ] else ...[
-                    // Режим просмотра
-                    _buildStatus(textColor, secondaryColor),
-                    const SizedBox(height: 16),
+                  // Местоположение
+                  _buildLocationChip(textColor, secondaryColor),
+                  const SizedBox(height: 20),
 
-                    // Местоположение
-                    _buildLocationChip(textColor, secondaryColor),
-                    const SizedBox(height: 20),
+                  // Интересы
+                  _buildInterestsSection(textColor, surfaceColor),
+                  const SizedBox(height: 20),
 
-                    // Интересы
-                    _buildInterestsSection(textColor, surfaceColor),
-                    const SizedBox(height: 20),
+                  // Статистика
+                  _buildStatsGrid(textColor, surfaceColor, secondaryColor),
+                  const SizedBox(height: 20),
 
-                    // Статистика
-                    _buildStatsGrid(textColor, surfaceColor, secondaryColor),
-                    const SizedBox(height: 20),
+                  // Прогресс
+                  _buildProgressCard(textColor, surfaceColor, secondaryColor),
+                  const SizedBox(height: 24),
 
-                    // Прогресс
-                    _buildProgressCard(textColor, surfaceColor, secondaryColor),
-                    const SizedBox(height: 24),
+                  // Последние достижения (мини-галерея)
+                  _buildRecentAchievements(textColor, surfaceColor),
+                  const SizedBox(height: 24),
 
-                    // Последние достижения (мини-галерея)
-                    _buildRecentAchievements(textColor, surfaceColor),
-                    const SizedBox(height: 24),
-
-                    // Кнопка редактирования
-                    _buildEditButton(secondaryColor),
-                  ],
-
-                  const SizedBox(height: 40),
+                  // Кнопка редактирования
+                  _buildEditButton(secondaryColor),
                 ],
-              ),
+
+                const SizedBox(height: 40),
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   // ─────────────── ГРАДИЕНТНАЯ ШАПКА ───────────────
 
   Widget _buildGradientHeader(Color textColor, Color secondaryColor) {
-    return SliverAppBar(
-      expandedHeight: 180,
-      pinned: false,
-      floating: false,
-      stretch: true,
-      backgroundColor: Colors.transparent,
-      flexibleSpace: FlexibleSpaceBar(
-        background: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                ThemeProvider.accent(context),
-                ThemeProvider.accentSecondary(context).withValues(alpha: 0.8),
-                const Color(0xFF121212).withValues(alpha: 0.0),
-              ],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              stops: const [0.0, 0.4, 1.0],
-            ),
-          ),
-          child: Stack(
-            children: [
-              // Декоративные круги
-              Positioned(
-                top: -40,
-                right: -20,
-                child: Container(
-                  width: 180,
-                  height: 180,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [
-                        const Color(0xFFFF5E00).withValues(alpha: 0.15),
-                        Colors.transparent,
-                      ],
-                      begin: Alignment.center,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 20,
-                left: -30,
-                child: Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [
-                        const Color(0xFFFFAB00).withValues(alpha: 0.1),
-                        Colors.transparent,
-                      ],
-                      begin: Alignment.center,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                ),
-              ),
-              // Кнопка настроек
-              Positioned(
-                top: MediaQuery.of(context).padding.top + 8,
-                right: 12,
-                child: IconButton(
-                  icon: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.settings_outlined,
-                      color: Colors.white,
-                      size: 22,
-                    ),
-                  ),
-                  onPressed: () {
-                    final provider = ThemeProvider.of(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => SettingsScreen(
-                          currentTheme: provider?.themeMode ?? ThemeModeSetting.dark,
-                          currentAccentColors: provider?.accentColors,
-                          onThemeChanged: (mode) => provider?.onThemeChanged(mode),
-                          onAccentColorsChanged: (colors) => provider?.onAccentColorsChanged(colors),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
+    return SliverToBoxAdapter(
+      child: Container(
+        height: 180,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              ThemeProvider.accent(context),
+              ThemeProvider.accentSecondary(context).withValues(alpha: 0.8),
+              const Color(0xFF121212).withValues(alpha: 0.0),
             ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: const [0.0, 0.4, 1.0],
           ),
+        ),
+        child: Stack(
+          children: [
+            // Декоративные круги
+            Positioned(
+              top: -40,
+              right: -20,
+              child: Container(
+                width: 180,
+                height: 180,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFFFF5E00).withValues(alpha: 0.15),
+                      Colors.transparent,
+                    ],
+                    begin: Alignment.center,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 20,
+              left: -30,
+              child: Container(
+                width: 120,
+                height: 120,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFFFFAB00).withValues(alpha: 0.1),
+                      Colors.transparent,
+                    ],
+                    begin: Alignment.center,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+              ),
+            ),
+            // Кнопка настроек
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 8,
+              right: 12,
+              child: IconButton(
+                icon: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.settings_outlined,
+                    color: Colors.white,
+                    size: 22,
+                  ),
+                ),
+                onPressed: () {
+                  final provider = ThemeProvider.of(context);
+                  Navigator.of(context).push(
+                    SmoothPageTransitions.fadeSlide(
+                      page: SettingsScreen(
+                        currentTheme: provider?.themeMode ?? ThemeModeSetting.dark,
+                        currentAccentColors: provider?.accentColors,
+                        onThemeChanged: (mode) => provider?.onThemeChanged(mode),
+                        onAccentColorsChanged: (colors) => provider?.onAccentColorsChanged(colors),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );

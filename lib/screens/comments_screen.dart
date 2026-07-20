@@ -48,10 +48,12 @@ class _CommentsScreenState extends State<CommentsScreen> {
     );
 
     final updatedList = await _repo.getAchievements();
+    if (!mounted) return;
     final target = updatedList.firstWhere((a) => a.id == widget.achievement.id);
     target.comments = List.from(target.comments)..add(newComment);
     await _repo.saveAchievements(updatedList);
 
+    if (!mounted) return;
     setState(() {
       _comments.add(newComment);
       widget.achievement.comments = List.from(_comments);
