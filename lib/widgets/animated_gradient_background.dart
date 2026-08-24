@@ -92,6 +92,7 @@ class _AnimatedGradientBackgroundState
         const Color(0xFF0A0A0A),
         accent.primary.withValues(alpha: 0.25),
         accent.primary.withValues(alpha: 0.08),
+        const Color(0xFF0A0A0A),
       ];
     } else {
       // Светлая тема: белый + акцентный цвет в бледных оттенках
@@ -99,6 +100,7 @@ class _AnimatedGradientBackgroundState
         const Color(0xFFF8F8FF),
         accent.primary.withValues(alpha: 0.10),
         accent.secondary.withValues(alpha: 0.06),
+        const Color(0xFFF8F8FF),
       ];
     }
 
@@ -107,6 +109,9 @@ class _AnimatedGradientBackgroundState
         final size = Size(constraints.maxWidth, constraints.maxHeight);
 
         return Listener(
+          onPointerDown: (event) {
+            _updateTouchAlignment(event.localPosition, size);
+          },
           onPointerMove: (event) {
             _updateTouchAlignment(event.localPosition, size);
           },
@@ -121,11 +126,14 @@ class _AnimatedGradientBackgroundState
                 width: double.infinity,
                 height: double.infinity,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
+                  gradient: RadialGradient(
                     colors: gradientColors,
-                    begin: _getBeginAlignment(_animation.value),
-                    end: _getEndAlignment(_animation.value),
-                    stops: const [0.0, 0.4, 1.0],
+                    center: Alignment(
+                      _animation.value.x * 0.5 + 0.5,
+                      _animation.value.y * 0.5 + 0.5,
+                    ),
+                    radius: 0.8,
+                    stops: const [0.0, 0.3, 0.7, 1.0],
                   ),
                 ),
                 child: child,
@@ -138,17 +146,4 @@ class _AnimatedGradientBackgroundState
     );
   }
 
-  Alignment _getBeginAlignment(Alignment touch) {
-    return Alignment(
-      -touch.x * 0.5,
-      -touch.y * 0.5,
-    );
-  }
-
-  Alignment _getEndAlignment(Alignment touch) {
-    return Alignment(
-      touch.x * 0.5,
-      touch.y * 0.5,
-    );
-  }
 }
